@@ -237,6 +237,10 @@ dialog .cab{display:flex;justify-content:space-between;align-items:center;gap:1r
       <img id="fotoImg" alt="Vista previa">
       <span class="hint" id="fotoInfo"></span>
     </div>
+    <label>…o pegá la URL de una foto ya publicada
+      <input id="fFotoUrl" type="url" placeholder="https://alamodaencr.vercel.app/fotos/mi-prenda.webp">
+      <span class="hint">Sirve para usar fotos subidas al repositorio mientras Storage no esté activo.</span>
+    </label>
 
     <label style="display:flex;align-items:center;gap:.5rem;font-weight:400">
       <input type="checkbox" id="fActivo" checked style="width:auto"> Visible en el sitio
@@ -459,6 +463,7 @@ function abrirFormulario(p = null){
   TALLAS.forEach(t => $("#st-" + t).value = p?.stock?.[t] ?? 0);
   $("#fError").hidden = true;
   $("#fotoPrev").hidden = !p?.fotoUrl;
+  $("#fFotoUrl").value = p?.fotoUrl || "";
   if (p?.fotoUrl) { $("#fotoImg").src = p.fotoUrl; $("#fotoInfo").textContent = "Foto actual"; }
   $("#fFoto").value = "";
 
@@ -470,6 +475,15 @@ function abrirFormulario(p = null){
 $("#nueva").addEventListener("click", () => abrirFormulario());
 $("#cerrar").addEventListener("click", () => $("#dlg").close());
 $("#cancelar").addEventListener("click", () => $("#dlg").close());
+
+$("#fFotoUrl").addEventListener("change", () => {
+  const u = $("#fFotoUrl").value.trim();
+  if (/^https?:\/\//i.test(u)) {
+    $("#fotoImg").src = u;
+    $("#fotoPrev").hidden = false;
+    $("#fotoInfo").textContent = "Foto por URL";
+  }
+});
 
 $("#fFoto").addEventListener("change", async e => {
   const f = e.target.files[0];
@@ -534,6 +548,16 @@ $("#formPrenda").addEventListener("submit", async e => {
       }
       fotoUrl = nuevaUrl;
       fotoPath = ruta;
+      $("#fFotoUrl").value = nuevaUrl;
+    } else {
+      const manual = $("#fFotoUrl").value.trim();
+      if (manual !== (previa?.fotoUrl || "")) {
+        if (manual && !/^https?:\/\//i.test(manual)) {
+          throw new Error("La URL de la foto debe empezar con http:// o https://");
+        }
+        fotoUrl = manual;
+        fotoPath = "";
+      }
     }
 
     const datos = {

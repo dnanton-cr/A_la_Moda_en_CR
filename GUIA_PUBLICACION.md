@@ -201,6 +201,8 @@ Sin el UID correcto en las reglas, el panel deja entrar pero falla al guardar co
 | **Sitio** | cambiar nombre, WhatsApp y textos del encabezado |
 | **Cambios** | bitácora de quién cambió qué y cuándo |
 
+Si todavía no activaste Storage, el formulario tiene un campo **“…o pegá la URL de una foto ya publicada”**: subís la imagen al repositorio (carpeta `fotos/`) y pegás ahí la dirección. Funciona igual, solo que sin compresión automática.
+
 La foto se comprime en el navegador antes de subirla: si elegís una de 4 MB, se guarda en Storage pesando 150–300 KB. Nunca sube el original, así que el plan gratuito no se agota.
 
 Al reemplazar la foto de una prenda, la anterior se borra de Storage automáticamente.
