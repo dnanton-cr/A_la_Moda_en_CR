@@ -116,6 +116,7 @@ section{padding-block:2rem}
 .count{color:var(--muted);font-size:.9rem;margin-left:auto}
 .empty{color:var(--muted);padding:1.5rem 0}
 .aviso{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));color:var(--warn);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;margin-bottom:1rem}
+.aviso.info{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--ink)}
 
 form.fb{display:grid;gap:.9rem;max-width:36rem}
 label{display:grid;gap:.3rem;font-weight:500;font-size:.95rem}
@@ -308,7 +309,11 @@ function normalizar(d){
 }
 
 async function cargarDesdeFirebase(){
-  if (!FIREBASE_CONFIG.projectId) return false;
+  if (!FIREBASE_CONFIG.projectId) {
+    const e = new Error('Falta firebaseConfig');
+    e.codigo = 'sin-config';
+    throw e;
+  }
   const V = 'https://www.gstatic.com/firebasejs/10.12.0/';
   const [appMod, fsMod] = await Promise.all([
     import(V + 'firebase-app.js'),
@@ -317,13 +322,15 @@ async function cargarDesdeFirebase(){
   const app = appMod.initializeApp(FIREBASE_CONFIG);
   const db = fsMod.getFirestore(app);
 
+  // Puede lanzar: permission-denied (reglas), not-found (sin base de datos),
+  // unavailable (sin red) o failed-precondition.
   const q = fsMod.query(fsMod.collection(db, 'prendas'), fsMod.where('activo', '==', true));
   const snap = await fsMod.getDocs(q);
-  const lista = snap.docs.map(d => normalizar({ id: d.id, data: () => d.data() }))
-                         .sort((a, b) => a.orden - b.orden);
-  if (!lista.length) return false;
 
-  PRODUCTS = lista;
+  PRODUCTS = snap.docs
+    .map(d => normalizar({ id: d.id, data: () => d.data() }))
+    .sort((a, b) => a.orden - b.orden);
+
   fsApi = { db, addDoc: fsMod.addDoc, collection: fsMod.collection, serverTimestamp: fsMod.serverTimestamp };
 
   // Textos de la tienda (marca y WhatsApp) desde config/site, si existe
@@ -339,7 +346,7 @@ async function cargarDesdeFirebase(){
     }
   } catch (e) { console.warn('No se pudo leer config/site', e); }
 
-  return PRODUCTS.length > 0;
+  return PRODUCTS.length;   // 0 es un resultado válido: conectado pero sin prendas
 }
 
 /* ==========================================================================
@@ -523,26 +530,47 @@ $('#fb').addEventListener('submit', e => e.preventDefault());
   $('#fSize').innerHTML = '<option value="all">Todas</option>' +
     SIZES.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
 
-  try {
-    const ok = await cargarDesdeFirebase();
-    if(ok){
-      conectado = true;
-      const badge = $('#badge');
-      badge.textContent = 'Conectado a Firebase';
-      badge.classList.add('ok');
-      $('#footNote').textContent = PRODUCTS.length + ' prendas publicadas desde Firebase.';
-    }
-  } catch(e){
-    console.warn('Firebase no respondió; se usa el catálogo de ejemplo.', e);
-    const aviso = $('#aviso');
+  const badge = $('#badge'), aviso = $('#aviso');
+
+  function mostrarAviso(msg, tipo){
     aviso.hidden = false;
-    aviso.textContent = 'No pudimos cargar el catálogo en línea. Estás viendo una muestra mientras se restablece la conexión.';
+    aviso.textContent = msg;
+    aviso.classList.toggle('info', tipo === 'info');
   }
 
-  if(!conectado){
-    const aviso = $('#aviso');
-    aviso.hidden = false;
-    aviso.textContent = 'Vista de ejemplo: estas prendas son ficticias. Cuando conectes Firebase, este aviso desaparece.';
+  try {
+    const n = await cargarDesdeFirebase();
+    conectado = true;
+    badge.textContent = 'Conectado a Firebase';
+    badge.classList.add('ok');
+    $('#footNote').textContent = n
+      ? n + (n === 1 ? ' prenda publicada' : ' prendas publicadas') + ' desde Firebase.'
+      : 'Catálogo conectado, sin prendas publicadas todavía.';
+    if (n === 0) {
+      mostrarAviso('Conectado a Firebase, pero la colección "prendas" está vacía. ' +
+                   'Cargá la primera prenda en Firestore y recargá esta página.', 'info');
+    }
+  } catch (e) {
+    const motivo = (e && (e.code || e.codigo)) || '';
+    badge.textContent = 'Sin conexión a Firebase';
+    console.error('Firebase:', motivo, e);
+    if (motivo === 'sin-config') {
+      mostrarAviso('Falta pegar la configuración de Firebase en el archivo (bloque FIREBASE_CONFIG).');
+    } else if (motivo === 'permission-denied') {
+      mostrarAviso('Firebase rechazó la lectura: las reglas de Firestore todavía no están publicadas ' +
+                   'o bloquean el catálogo. Publicá el archivo firestore.rules del repositorio.');
+    } else if (motivo === 'not-found' || motivo === 'failed-precondition') {
+      mostrarAviso('La base de datos de Firestore no existe todavía. Creala en la consola de Firebase ' +
+                   '(Compilación → Firestore Database → Crear base de datos) y recargá.');
+    } else if (motivo === 'unavailable') {
+      mostrarAviso('Sin conexión en este momento. Estás viendo el catálogo de ejemplo.');
+    } else {
+      mostrarAviso('No pudimos cargar el catálogo en línea. Estás viendo una muestra mientras se restablece.');
+    }
+  }
+
+  if (!conectado && aviso.hidden) {
+    mostrarAviso('Vista de ejemplo: estas prendas son ficticias. Cuando conectes Firebase, este aviso desaparece.');
   }
 
   renderCats();
