@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Un solo administrador: reemplazar por el UID real (Authentication > Users)
+    function esAdmin() {
+      return request.auth != null && request.auth.uid == 'UID_DEL_ADMIN';
+    }
+
+    match /prendas/{id} {
+      allow read:  if resource.data.activo == true || esAdmin();
+      allow write: if esAdmin();
+    }
+
+    match /config/{doc} {
+      allow read:  if true;
+      allow write: if esAdmin();
+    }
+
+    match /comentarios/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+                        ['nombre','calificacion','texto','fecha','leido','prendaId'])
+                    && request.resource.data.nombre.size() <= 80
+                    && request.resource.data.texto.size() <= 1000
+                    && request.resource.data.calificacion is int
+                    && request.resource.data.calificacion >= 1
+                    && request.resource.data.calificacion <= 5
+                    && request.resource.data.leido == false;
+      allow read, update, delete: if esAdmin();
+    }
+
+    match /auditoria/{id} {
+      allow read, write: if esAdmin();
+    }
+  }
+}

@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A la moda en CR con Seidy · Ropa en Costa Rica</title>
+<meta name="description" content="Catálogo de ropa en Costa Rica. Encontrá tu talla, tu ocasión y tu presupuesto, y consultá por WhatsApp.">
+<meta name="theme-color" content="#a21f63">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A la moda en CR con Seidy">
+<meta property="og:description" content="Catálogo de ropa en Costa Rica. Encontrá tu talla, tu ocasión y tu presupuesto.">
+<meta property="og:locale" content="es_CR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a21f63'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='%23fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* ==========================================================================
+   A la moda en CR con Seidy · sitio de una sola página
+   Estructura: encabezado, test de perfil, selección, catálogo filtrable,
+   comentarios por WhatsApp, botón flotante.
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#f7f4f8; --surface:#ffffff; --ink:#241a2c; --muted:#6a5d73; --line:#e3dbe8;
+  --accent:#a21f63; --accent-ink:#ffffff; --wa:#1c7f45; --wa-ink:#ffffff; --warn:#8a5200;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#150f1a; --surface:#211828; --ink:#f1eaf5; --muted:#b3a5bd; --line:#3a2f44;
+    --accent:#e0679f; --accent-ink:#1a0f16; --wa:#3ac06f; --wa-ink:#08210f; --warn:#f0b45a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#150f1a; --surface:#211828; --ink:#f1eaf5; --muted:#b3a5bd; --line:#3a2f44;
+  --accent:#e0679f; --accent-ink:#1a0f16; --wa:#3ac06f; --wa-ink:#08210f; --warn:#f0b45a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5;
+  padding-block:0 5rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.5rem,4vw,2rem)}
+h3{font-size:1.25rem}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:-.01em;line-height:1.15}
+.brand span{display:block;font-size:.78em;font-weight:500;color:var(--accent)}
+.demo{font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:.35rem .6rem}
+.demo.ok{border-style:solid;border-color:var(--accent);color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:8px;padding:.7rem 1.1rem;font-weight:700;text-decoration:none;cursor:pointer;min-height:44px}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-wa{background:var(--wa);color:var(--wa-ink)}
+.btn-line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+
+.hero{padding-block:2rem 1.5rem;display:grid;gap:1rem;max-width:44rem}
+.hero h1{font-size:clamp(2.1rem,7vw,3.4rem);letter-spacing:-.02em}
+.hero p{color:var(--muted);font-size:1.1rem}
+.hero .row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.5rem}
+
+section{padding-block:2rem}
+.sec-head{display:grid;gap:.35rem;margin-bottom:1.25rem}
+.sec-head p{color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
+.step{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:.5rem 0 1rem;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .25s}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.6rem;margin-top:1rem}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;text-align:left;cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--accent)}
+.opt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.link{background:none;border:0;padding:.5rem 0;margin-top:.75rem;color:var(--muted);text-decoration:underline;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0 1rem}
+.chip{border:1px solid var(--line);border-radius:999px;padding:.2rem .75rem;font-size:.9rem;background:var(--bg)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.art{background:color-mix(in srgb,var(--c) 16%,var(--surface));display:grid;place-items:center;padding:1rem;aspect-ratio:4/3}
+.art svg{height:100%;max-height:150px;width:auto}
+.art-foto{padding:0;background:var(--bg)}
+.art-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:.9rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.info h3{font-size:1.05rem}
+.meta{font-size:.85rem;color:var(--muted)}
+.price{font-weight:700;font-variant-numeric:tabular-nums}
+.sizes{display:flex;flex-wrap:wrap;gap:.3rem}
+.sz{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:.05rem .4rem;min-width:1.9rem;text-align:center}
+.sz.out{text-decoration:line-through;color:var(--muted);opacity:.6}
+.sz.me{border-color:var(--accent);color:var(--accent);font-weight:700}
+.low{font-size:.8rem;color:var(--warn);font-weight:500}
+.match{font-size:.8rem;font-weight:700;color:var(--accent)}
+.why{font-size:.85rem;color:var(--muted)}
+.info .btn{margin-top:auto;padding:.55rem .8rem;font-size:.9rem}
+
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem}
+.filters select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem;min-height:44px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;cursor:pointer;min-height:40px}
+.cat.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:.9rem;margin-left:auto}
+.empty{color:var(--muted);padding:1.5rem 0}
+.aviso{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));color:var(--warn);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;margin-bottom:1rem}
+
+form.fb{display:grid;gap:.9rem;max-width:36rem}
+label{display:grid;gap:.3rem;font-weight:500;font-size:.95rem}
+input[type=text],textarea,select.f{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.65rem .8rem;width:100%}
+textarea{min-height:110px;resize:vertical}
+.hint{font-size:.85rem;color:var(--muted)}
+
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+footer{color:var(--muted);font-size:.85rem;padding-block:1.5rem;border-top:1px solid var(--line);display:grid;gap:.5rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="brand">A la moda en CR <span>con Seidy</span></div>
+    <span class="demo" id="badge">Catálogo de demostración</span>
+  </header>
+
+  <div class="hero">
+    <h1>Encontrá la prenda que va con vos</h1>
+    <p>Respondé cuatro preguntas y te muestro lo que hay disponible en tu talla, para tu ocasión y tu presupuesto. Cuando algo te guste, lo conversamos por WhatsApp.</p>
+    <div class="row">
+      <a class="btn btn-accent" href="#perfil">Hacer mi perfil</a>
+      <a class="btn btn-line" href="#catalogo">Ver todo el inventario</a>
+    </div>
+  </div>
+
+  <section id="perfil">
+    <div class="sec-head">
+      <h2>Tu perfil de compra</h2>
+      <p>Toma menos de un minuto.</p>
+    </div>
+    <div class="panel" id="quiz" aria-live="polite"></div>
+  </section>
+
+  <section id="picks" hidden>
+    <div class="sec-head">
+      <h2>Seleccionadas para vos</h2>
+      <p id="picksNote"></p>
+    </div>
+    <div class="grid" id="picksGrid"></div>
+  </section>
+
+  <section id="catalogo">
+    <div class="sec-head">
+      <h2>Inventario</h2>
+      <p>Las tallas tachadas están agotadas.</p>
+    </div>
+    <p class="aviso" id="aviso" hidden></p>
+    <div class="filters" id="catBtns" role="group" aria-label="Categoría"></div>
+    <div class="filters">
+      <label style="display:flex;gap:.4rem;align-items:center;font-weight:400">Talla
+        <select id="fSize"></select>
+      </label>
+      <label style="display:flex;gap:.4rem;align-items:center;font-weight:400">Orden
+        <select id="fSort">
+          <option value="perfil">Mejor para mi perfil</option>
+          <option value="menor">Precio: menor a mayor</option>
+          <option value="mayor">Precio: mayor a menor</option>
+        </select>
+      </label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="comentarios">
+    <div class="sec-head">
+      <h2>Contanos qué pensás</h2>
+      <p>¿Algo que no encontraste o que podemos mejorar? Escribilo acá y lo enviamos por WhatsApp a la tienda.</p>
+    </div>
+    <form class="fb" id="fb">
+      <label for="cName">Tu nombre
+        <input type="text" id="cName" autocomplete="given-name">
+      </label>
+      <label for="cRate">Calificación de la experiencia
+        <select class="f" id="cRate">
+          <option value="5">5 de 5, excelente</option>
+          <option value="4">4 de 5, muy buena</option>
+          <option value="3">3 de 5, regular</option>
+          <option value="2">2 de 5, mejorable</option>
+          <option value="1">1 de 5, mala</option>
+        </select>
+      </label>
+      <label for="cText">Comentario
+        <textarea id="cText" placeholder="Ejemplo: busco vestidos largos en talla L para una boda."></textarea>
+      </label>
+      <a class="btn btn-wa" id="cSend" href="#comentarios" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+      <p class="hint" id="cHint">Se abre WhatsApp con el mensaje listo. Vos lo enviás desde tu teléfono.</p>
+    </form>
+  </section>
+
+  <footer>
+    <p><strong>A la moda en CR con Seidy</strong> · San José, Costa Rica</p>
+    <p id="footNote">Catálogo de demostración. Los precios y las prendas se administran desde el panel.</p>
+  </footer>
+</div>
+
+<a class="btn btn-wa fab" id="fab" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+
+<script>
+/* ==========================================================================
+   1. CONFIGURACIÓN
+   --------------------------------------------------------------------------
+   Para conectar con Firebase, pegá acá los valores que te da la consola
+   (Configuración del proyecto → Tus apps → Web). Mientras estén vacíos,
+   el sitio funciona con el catálogo de ejemplo.
+   ========================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "",              // "AIza..."
+  authDomain: "",          // "alamodaencr.firebaseapp.com"
+  projectId: "",           // "alamodaencr"
+  storageBucket: "",       // "alamodaencr.appspot.com"
+  appId: ""                // "1:...:web:..."
+};
+
+/* Número con código de país, sin + ni espacios ni guiones. */
+const CONFIG = { brand: 'A la moda en CR con Seidy', whatsapp: '50688888888' };
+
+/* ==========================================================================
+   2. CATÁLOGO DE EJEMPLO (se usa mientras no haya Firebase)
+   Estructura que debe tener cada documento en la colección `prendas`:
+     nombre, categoria, precio, color, ocasiones[], estilos[],
+     stock{XS,S,M,L,XL}, fotoUrl, activo, orden
+   ========================================================================== */
+const PRODUCTOS_DEMO = [
+  {id:1,name:'Vestido Aurora',cat:'Vestidos',price:32500,color:'#8e2a5b',occ:['noche','evento'],style:['romantico','moderno'],stock:{XS:2,S:4,M:5,L:3,XL:0}},
+  {id:2,name:'Vestido Camisero de Lino',cat:'Vestidos',price:27900,color:'#5f7a6a',occ:['casual','trabajo'],style:['clasico','moderno'],stock:{XS:0,S:3,M:4,L:2,XL:1}},
+  {id:3,name:'Vestido Medianoche',cat:'Vestidos',price:29900,color:'#2a2234',occ:['noche'],style:['moderno','romantico'],stock:{XS:1,S:2,M:2,L:0,XL:0}},
+  {id:4,name:'Vestido Floral Verano',cat:'Vestidos',price:24900,color:'#c45c7a',occ:['casual','evento'],style:['romantico'],stock:{XS:3,S:4,M:4,L:3,XL:2}},
+  {id:5,name:'Blusa Perla de Seda',cat:'Blusas',price:18900,color:'#c99bb3',occ:['trabajo','evento'],style:['clasico','romantico'],stock:{XS:3,S:5,M:6,L:4,XL:2}},
+  {id:6,name:'Blusa Brisa de Lino',cat:'Blusas',price:15900,color:'#7fa3b5',occ:['casual','trabajo'],style:['clasico','deportivo'],stock:{XS:0,S:4,M:5,L:3,XL:2}},
+  {id:7,name:'Top Bahía',cat:'Blusas',price:11900,color:'#d9774a',occ:['casual','noche'],style:['moderno','deportivo'],stock:{XS:2,S:3,M:3,L:1,XL:0}},
+  {id:8,name:'Pantalón Capital',cat:'Pantalones',price:28900,color:'#2e3a4f',occ:['trabajo','evento'],style:['clasico','moderno'],stock:{XS:1,S:3,M:4,L:3,XL:2}},
+  {id:9,name:'Pantalón Lino Amplio',cat:'Pantalones',price:24900,color:'#b9a47f',occ:['casual','trabajo'],style:['moderno','clasico'],stock:{XS:0,S:2,M:3,L:3,XL:1}},
+  {id:10,name:'Jean Recto Tiro Alto',cat:'Pantalones',price:26900,color:'#3d5a80',occ:['casual'],style:['moderno','deportivo'],stock:{XS:2,S:4,M:5,L:4,XL:2}},
+  {id:11,name:'Falda Plisada Satín',cat:'Faldas',price:21900,color:'#4f7a62',occ:['trabajo','evento','noche'],style:['romantico','clasico'],stock:{XS:2,S:3,M:3,L:2,XL:0}},
+  {id:12,name:'Falda Denim Midi',cat:'Faldas',price:19900,color:'#5b7db1',occ:['casual'],style:['moderno'],stock:{XS:0,S:2,M:3,L:2,XL:1}},
+  {id:13,name:'Blazer Cruzado',cat:'Abrigos',price:44900,color:'#4a3a33',occ:['trabajo','evento'],style:['clasico','moderno'],stock:{XS:1,S:2,M:3,L:2,XL:0}},
+  {id:14,name:'Chaqueta Bomber Satín',cat:'Abrigos',price:38900,color:'#25594a',occ:['casual','noche'],style:['moderno','deportivo'],stock:{XS:0,S:2,M:2,L:1,XL:0}}
+];
+
+const SIZES = ['XS','S','M','L','XL'];
+const LABEL = {trabajo:'trabajo u oficina',casual:'el día a día',noche:'salir de noche',evento:'eventos y celebraciones',clasico:'clásico',moderno:'moderno',romantico:'romántico',deportivo:'deportivo chic'};
+const SHAPES = {
+  Vestidos:'M38 10 L50 22 L62 10 L66 40 L58 48 L80 112 L20 112 L42 48 L34 40 Z',
+  Blusas:'M30 18 L42 12 Q50 24 58 12 L70 18 L90 40 L78 52 L70 44 L70 100 L30 100 L30 44 L22 52 L10 40 Z',
+  Pantalones:'M32 10 L68 10 L74 112 L54 112 L50 50 L46 112 L26 112 Z',
+  Faldas:'M36 14 L64 14 L86 108 L14 108 Z',
+  Abrigos:'M30 12 L44 8 L50 30 L56 8 L70 12 L92 40 L82 56 L72 48 L72 112 L28 112 L28 48 L18 56 L8 40 Z'
+};
+const QUIZ = [
+  {key:'ocasion',q:'¿Para qué ocasión buscás?',opts:[['trabajo','Trabajo u oficina'],['casual','Día a día'],['noche','Salida de noche'],['evento','Evento o celebración']]},
+  {key:'estilo',q:'¿Qué estilo te describe mejor?',opts:[['clasico','Clásico y sobrio'],['moderno','Moderno y atrevido'],['romantico','Romántico y suave'],['deportivo','Deportivo chic']]},
+  {key:'talla',q:'¿Cuál es tu talla?',opts:SIZES.map(s=>[s,s])},
+  {key:'presupuesto',q:'¿Cuánto querés invertir en una prenda?',opts:[['20000','Hasta ₡20.000'],['30000','Hasta ₡30.000'],['45000','Hasta ₡45.000'],['0','Sin límite']]}
+];
+
+/* ==========================================================================
+   3. ESTADO
+   ========================================================================== */
+const $ = s => document.querySelector(s);
+const money = n => '₡' + Number(n).toLocaleString('es-CR');
+const wa = text => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(text);
+
+let PRODUCTS = PRODUCTOS_DEMO.slice();
+let profile = {}, step = 0, done = false, cat = 'Todo', conectado = false;
+let fsApi = null;   // { db, addDoc, collection, serverTimestamp }
+
+/* ==========================================================================
+   4. DATOS DESDE FIREBASE (opcional)
+   ========================================================================== */
+function normalizar(d){
+  const x = d.data ? d.data() : d;
+  return {
+    id: d.id || x.id,
+    name: x.nombre || x.name || 'Prenda',
+    cat: x.categoria || x.cat || 'Vestidos',
+    price: Number(x.precio ?? x.price ?? 0),
+    color: x.color || '#8e2a5b',
+    occ: x.ocasiones || x.occ || [],
+    style: x.estilos || x.style || [],
+    stock: x.stock || {XS:0,S:0,M:0,L:0,XL:0},
+    foto: x.fotoUrl || x.foto || '',
+    orden: x.orden ?? 999
+  };
+}
+
+async function cargarDesdeFirebase(){
+  if (!FIREBASE_CONFIG.projectId) return false;
+  const V = 'https://www.gstatic.com/firebasejs/10.12.0/';
+  const [appMod, fsMod] = await Promise.all([
+    import(V + 'firebase-app.js'),
+    import(V + 'firebase-firestore.js')
+  ]);
+  const app = appMod.initializeApp(FIREBASE_CONFIG);
+  const db = fsMod.getFirestore(app);
+
+  const q = fsMod.query(fsMod.collection(db, 'prendas'), fsMod.where('activo', '==', true));
+  const snap = await fsMod.getDocs(q);
+  const lista = snap.docs.map(d => normalizar({ id: d.id, data: () => d.data() }))
+                         .sort((a, b) => a.orden - b.orden);
+  if (!lista.length) return false;
+
+  PRODUCTS = lista;
+  fsApi = { db, addDoc: fsMod.addDoc, collection: fsMod.collection, serverTimestamp: fsMod.serverTimestamp };
+
+  // Textos de la tienda (marca y WhatsApp) desde config/site, si existe
+  try {
+    const cfgSnap = await fsMod.getDoc(fsMod.doc(db, 'config', 'site'));
+    if (cfgSnap.exists()) {
+      const c = cfgSnap.data();
+      if (c.whatsapp) CONFIG.whatsapp = String(c.whatsapp).replace(/\D/g, '');
+      if (c.marca) $('#brand').firstChild.textContent = c.marca + ' ';
+      const hero = c.hero || {};
+      if (hero.titulo) $('.hero h1').textContent = hero.titulo;
+      if (hero.texto) $('.hero p').textContent = hero.texto;
+    }
+  } catch (e) { console.warn('No se pudo leer config/site', e); }
+
+  return PRODUCTS.length > 0;
+}
+
+/* ==========================================================================
+   5. RENDER
+   ========================================================================== */
+function profileText(){
+  if(!done) return '';
+  const b = +profile.presupuesto;
+  return 'Mi perfil: ' + LABEL[profile.ocasion] + ', estilo ' + LABEL[profile.estilo] +
+         ', talla ' + profile.talla + ', ' + (b ? 'hasta ' + money(b) : 'sin límite de presupuesto') + '.';
+}
+
+function score(p){
+  if(!done) return {s:0,ok:true,pct:0};
+  const stockOk = (p.stock[profile.talla]||0) > 0;
+  const b = +profile.presupuesto;
+  const inBudget = !b || p.price <= b;
+  const nearBudget = b && p.price <= b*1.15;
+  let s = 0;
+  if(p.occ.includes(profile.ocasion)) s += 4;
+  if(p.style.includes(profile.estilo)) s += 3;
+  if(inBudget) s += 2; else if(!nearBudget) s -= 5;
+  const ok = stockOk && s >= 4;
+  return {s, ok, pct: Math.max(0, Math.min(100, Math.round(s/9*100))), stockOk};
+}
+
+function arte(p){
+  if (p.foto) {
+    return '<div class="art art-foto" style="--c:'+p.color+'"><img src="'+p.foto+'" alt="'+p.name+
+           '" loading="lazy" width="400" height="300"></div>';
+  }
+  return '<div class="art" style="--c:'+p.color+'"><svg viewBox="0 0 100 120" role="img" aria-label="'+
+         p.cat.slice(0,-1)+'"><path d="'+SHAPES[p.cat]+'" fill="'+p.color+
+         '" stroke="rgba(0,0,0,.2)" stroke-width="1.5" stroke-linejoin="round"/></svg></div>';
+}
+
+function card(p, extra){
+  const size = done ? profile.talla : ($('#fSize').value !== 'all' ? $('#fSize').value : '');
+  const stockMe = size ? (p.stock[size]||0) : null;
+  const total = Object.values(p.stock).reduce((a,b)=>a+Number(b||0),0);
+  const sizes = SIZES.map(z => '<span class="sz'+(p.stock[z]?'':' out')+(z===size?' me':'')+'">'+z+'</span>').join('');
+  const disp = stockMe !== null ? stockMe : total;
+  const low = disp <= 2 && disp > 0 ? '<span class="low">Últimas unidades'+(size?' en '+size:'')+'</span>' : '';
+  const msg = 'Hola, me interesa "' + p.name + '" (' + money(p.price) + ').' + (size ? ' Mi talla es ' + size + '.' : '') + ' ¿Está disponible? [web]';
+  return '<article class="card">'+arte(p)+'<div class="info">'+(extra||'')+'<h3>'+p.name+'</h3>'+
+         '<div class="meta">'+p.cat+'</div><div class="price">'+money(p.price)+'</div>'+
+         '<div class="sizes" aria-label="Tallas">'+sizes+'</div>'+low+
+         '<a class="btn btn-wa" target="_blank" rel="noopener" href="'+wa(msg)+'">Consultar por WhatsApp</a></div></article>';
+}
+
+function renderQuiz(){
+  const el = $('#quiz');
+  if(done){
+    const b = +profile.presupuesto;
+    el.innerHTML = '<h3>Perfil listo</h3><div class="chips"><span class="chip">'+LABEL[profile.ocasion]+
+      '</span><span class="chip">Estilo '+LABEL[profile.estilo]+'</span><span class="chip">Talla '+profile.talla+
+      '</span><span class="chip">'+(b?'Hasta '+money(b):'Sin límite')+'</span></div>'+
+      '<div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-accent" href="#picks">Ver mi selección</a>'+
+      '<button type="button" class="btn btn-line" data-redo>Rehacer el test</button></div>';
+    return;
+  }
+  const q = QUIZ[step];
+  el.innerHTML = '<p class="step">Pregunta '+(step+1)+' de '+QUIZ.length+'</p>'+
+    '<div class="bar"><span style="width:'+(step/QUIZ.length*100)+'%"></span></div><h3>'+q.q+'</h3>'+
+    '<div class="opts">'+q.opts.map(o=>'<button type="button" class="opt'+(profile[q.key]===o[0]?' on':'')+
+    '" data-k="'+q.key+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'+
+    (step>0?'<button type="button" class="link" data-back>Atrás</button>':'');
+}
+
+function renderPicks(){
+  const sec = $('#picks');
+  if(!done){ sec.hidden = true; return; }
+  const list = PRODUCTS.map(p=>({p,r:score(p)})).filter(x=>x.r.ok).sort((a,b)=>b.r.s-a.r.s).slice(0,4);
+  sec.hidden = false;
+  if(!list.length){
+    $('#picksNote').textContent = 'No encontramos una coincidencia exacta con ese perfil. Escribinos y buscamos opciones para vos.';
+    $('#picksGrid').innerHTML = '<a class="btn btn-wa" target="_blank" rel="noopener" href="'+
+      wa('Hola, no encontré mi opción en la página. '+profileText()+' [web]')+'">Pedir ayuda por WhatsApp</a>';
+    return;
+  }
+  $('#picksNote').textContent = 'Disponibles en talla ' + profile.talla + ', ordenadas por coincidencia.';
+  $('#picksGrid').innerHTML = list.map(({p,r})=>{
+    const why = [];
+    if(p.occ.includes(profile.ocasion)) why.push('Sirve para '+LABEL[profile.ocasion]);
+    if(p.style.includes(profile.estilo)) why.push('estilo '+LABEL[profile.estilo]);
+    return card(p, '<div class="match">'+r.pct+'% de coincidencia</div>')
+      .replace('<div class="meta">', '<div class="why">'+why.join(', ')+'</div><div class="meta">');
+  }).join('');
+}
+
+function renderCatalog(){
+  const size = $('#fSize').value, sort = $('#fSort').value;
+  let list = PRODUCTS.filter(p => (cat==='Todo' || p.cat===cat) && (size==='all' || (p.stock[size]||0)>0));
+  if(sort==='menor') list.sort((a,b)=>a.price-b.price);
+  else if(sort==='mayor') list.sort((a,b)=>b.price-a.price);
+  else if(done) list.sort((a,b)=>score(b).s-score(a).s);
+  $('#count').textContent = list.length + (list.length===1?' prenda':' prendas');
+  $('#grid').innerHTML = list.length ? list.map(p=>card(p)).join('')
+    : '<p class="empty">No hay prendas con esos filtros. Probá otra talla o categoría.</p>';
+}
+
+function renderCats(){
+  const cats = ['Todo', ...new Set(PRODUCTS.map(p=>p.cat))];
+  if(!cats.includes(cat)) cat = 'Todo';
+  $('#catBtns').innerHTML = cats.map(c=>'<button type="button" class="cat'+(c===cat?' on':'')+
+    '" data-cat="'+c+'" aria-pressed="'+(c===cat)+'">'+c+'</button>').join('');
+}
+
+function updateLinks(){
+  $('#fab').href = wa('Hola, quiero asesoría para elegir ropa. ' + profileText() + ' [web]');
+  const name = $('#cName').value.trim(), text = $('#cText').value.trim();
+  const a = $('#cSend');
+  if(text){
+    a.href = wa('Hola, soy ' + (name||'una clienta') + '. Calificación de la experiencia: ' +
+                $('#cRate').value + ' de 5. Comentario: ' + text + ' [web]');
+    a.setAttribute('aria-disabled','false');
+  } else {
+    a.href = '#comentarios';
+    a.setAttribute('aria-disabled','true');
+  }
+}
+
+function renderAll(){ renderQuiz(); renderPicks(); renderCatalog(); updateLinks(); }
+
+/* ==========================================================================
+   6. COMENTARIOS: WhatsApp + Firestore (si está conectado)
+   ========================================================================== */
+async function guardarComentario(){
+  if(!fsApi) return;
+  const texto = $('#cText').value.trim();
+  if(!texto) return;
+  try{
+    await fsApi.addDoc(fsApi.collection(fsApi.db, 'comentarios'), {
+      nombre: $('#cName').value.trim() || 'Clienta',
+      calificacion: Number($('#cRate').value),
+      texto: texto.slice(0,1000),
+      fecha: fsApi.serverTimestamp(),
+      leido: false,
+      prendaId: null
+    });
+    $('#cHint').textContent = 'Comentario guardado. Se abre WhatsApp para enviarlo a la tienda.';
+  }catch(e){
+    console.warn('No se pudo guardar el comentario', e);
+  }
+}
+
+/* ==========================================================================
+   7. EVENTOS
+   ========================================================================== */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if(!t) return;
+  if(t.dataset.k){
+    profile[t.dataset.k] = t.dataset.v;
+    if(step < QUIZ.length-1){ step++; }
+    else {
+      done = true;
+      $('#fSize').value = profile.talla;
+      $('#fSort').value = 'perfil';
+    }
+    renderAll();
+    if(done) $('#picks').scrollIntoView({behavior:'smooth'});
+  } else if('back' in t.dataset){ step = Math.max(0, step-1); renderQuiz(); }
+  else if('redo' in t.dataset){ profile = {}; step = 0; done = false; $('#fSize').value = 'all'; renderAll(); }
+  else if(t.dataset.cat){ cat = t.dataset.cat; renderCats(); renderCatalog(); }
+  else if(t.id === 'cSend'){
+    if(t.getAttribute('aria-disabled') === 'true'){ e.preventDefault(); return; }
+    guardarComentario();   // no se espera: WhatsApp abre igual
+  }
+});
+
+$('#fb').addEventListener('submit', e => e.preventDefault());
+['#fSize','#fSort'].forEach(s => $(s).addEventListener('change', () => { renderCatalog(); updateLinks(); }));
+['#cName','#cText','#cRate'].forEach(s => $(s).addEventListener('input', updateLinks));
+
+/* ==========================================================================
+   8. ARRANQUE
+   ========================================================================== */
+(async function iniciar(){
+  $('#brand').innerHTML = 'A la moda en CR <span>con Seidy</span>';
+  $('#fSize').innerHTML = '<option value="all">Todas</option>' +
+    SIZES.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
+
+  try {
+    const ok = await cargarDesdeFirebase();
+    if(ok){
+      conectado = true;
+      const badge = $('#badge');
+      badge.textContent = 'Conectado a Firebase';
+      badge.classList.add('ok');
+      $('#footNote').textContent = PRODUCTS.length + ' prendas publicadas desde Firebase.';
+    }
+  } catch(e){
+    console.warn('Firebase no respondió; se usa el catálogo de ejemplo.', e);
+    const aviso = $('#aviso');
+    aviso.hidden = false;
+    aviso.textContent = 'No pudimos cargar el catálogo en línea. Estás viendo una muestra mientras se restablece la conexión.';
+  }
+
+  if(!conectado){
+    const aviso = $('#aviso');
+    aviso.hidden = false;
+    aviso.textContent = 'Vista de ejemplo: estas prendas son ficticias. Cuando conectes Firebase, este aviso desaparece.';
+  }
+
+  renderCats();
+  renderAll();
+})();
+</script>
+</body>
+</html>
