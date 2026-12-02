@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel · A la moda en CR con Seidy</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a21f63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a21f63'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='%23fff' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f7f4f8; --surface:#fff; --ink:#241a2c; --muted:#6a5d73; --line:#e3dbe8;
+  --accent:#a21f63; --accent-ink:#fff; --wa:#1c7f45; --danger:#a3242b; --ok:#1c7f45;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+     padding:0 max(14px,env(safe-area-inset-left)) 4rem}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15}
+h1{font-size:1.4rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto}
+
+/* login */
+#login{max-width:380px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);
+       border-radius:14px;padding:1.6rem;display:grid;gap:1rem}
+#login .brand{font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1.2}
+#login .brand span{display:block;color:var(--accent);font-size:.8em;font-weight:500}
+label{display:grid;gap:.3rem;font-size:.9rem;font-weight:500}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;width:100%}
+textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:8px;
+     padding:.65rem 1rem;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-danger{background:transparent;border:1px solid #e3c3c5;color:var(--danger)}
+.btn-sm{padding:.45rem .7rem;min-height:38px;font-size:.85rem}
+.err{color:var(--danger);font-size:.85rem}
+.hint{color:var(--muted);font-size:.82rem}
+.ok{color:var(--ok);font-size:.85rem}
+
+/* estructura */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+           padding:.9rem 0;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.brand-sm{font-family:var(--display);font-weight:700;font-size:1.05rem}
+.brand-sm span{color:var(--accent)}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.tab{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.barra{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.barra .count{color:var(--muted);font-size:.85rem;margin-left:auto}
+
+/* lista de prendas */
+.items{display:grid;gap:.7rem}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem;
+      display:grid;grid-template-columns:64px 1fr auto;gap:.8rem;align-items:center}
+.item img,.item .ph{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#efe7f2;display:block}
+.item .ph{display:grid;place-items:center;color:var(--muted);font-size:.7rem}
+.item .nom{font-weight:700}
+.item .meta{font-size:.82rem;color:var(--muted)}
+.item .acciones{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:.1rem .5rem;color:var(--muted)}
+.pill.off{border-color:#e3c3c5;color:var(--danger)}
+
+/* diálogo */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(20,10,25,.45)}
+dialog form{display:grid;gap:.8rem;padding:1.2rem}
+dialog .cab{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media (max-width:520px){.fila{grid-template-columns:1fr}.item{grid-template-columns:56px 1fr}.item .acciones{grid-column:1/-1;justify-content:stretch}}
+.checks{display:flex;flex-wrap:wrap;gap:.5rem}
+.checks label{display:flex;align-items:center;gap:.35rem;font-weight:400;background:var(--bg);
+              border:1px solid var(--line);border-radius:999px;padding:.3rem .7rem}
+.checks input{width:auto}
+.stocks{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+.stocks label{font-size:.75rem;text-align:center}
+.stocks input{text-align:center;padding:.4rem}
+.foto-prev{display:flex;gap:.7rem;align-items:center}
+.foto-prev img{width:88px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.acciones-form{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.3rem}
+
+/* comentarios / tarjetas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem;display:grid;gap:.35rem}
+.card .top{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.estrellas{color:var(--accent);letter-spacing:.1em}
+.vacio{color:var(--muted);padding:1.4rem 0;text-align:center}
+
+/* aviso flotante */
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;
+       padding:.6rem 1rem;border-radius:999px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+#toast.bad{background:var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============================ LOGIN ============================ -->
+  <section id="login">
+    <div class="brand">A la moda en CR <span>con Seidy · panel</span></div>
+    <form id="form-login">
+      <label>Correo
+        <input type="email" id="lEmail" autocomplete="username" required>
+      </label>
+      <label>Contraseña
+        <input type="password" id="lPass" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-accent" type="submit" id="lBtn">Entrar</button>
+      <p class="err" id="lError" hidden></p>
+      <p class="hint">Solo el usuario administrador puede entrar. Si olvidaste la clave, se cambia desde la consola de Firebase.</p>
+    </form>
+  </section>
+
+  <!-- ============================ PANEL ============================ -->
+  <div id="panel" hidden>
+    <header class="top">
+      <div class="brand-sm">A la moda en CR <span>con Seidy</span></div>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-line btn-sm" href="/" target="_blank" rel="noopener">Ver sitio</a>
+        <button class="btn btn-line btn-sm" id="salir">Salir</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-tab="prendas">Prendas</button>
+      <button class="tab" data-tab="comentarios">Comentarios <span id="badgeCom" class="pill" hidden>0</span></button>
+      <button class="tab" data-tab="sitio">Sitio</button>
+      <button class="tab" data-tab="auditoria">Cambios</button>
+    </nav>
+
+    <!-- PRENDAS -->
+    <section id="tab-prendas">
+      <div class="barra">
+        <button class="btn btn-accent" id="nueva">+ Nueva prenda</button>
+        <span class="count" id="cuenta"></span>
+      </div>
+      <div class="items" id="lista"></div>
+      <p class="vacio" id="listaVacia" hidden>Todavía no hay prendas. Empezá con “Nueva prenda”.</p>
+      <p class="hint" id="uid" style="margin-top:1.4rem"></p>
+    </section>
+
+    <!-- COMENTARIOS -->
+    <section id="tab-comentarios" hidden>
+      <div class="barra"><h2>Comentarios del sitio</h2></div>
+      <div class="items" id="listaCom"></div>
+      <p class="vacio" id="comVacio" hidden>No hay comentarios todavía.</p>
+    </section>
+
+    <!-- SITIO -->
+    <section id="tab-sitio" hidden>
+      <form class="card" id="formSitio" style="max-width:520px">
+        <h2>Textos y contacto</h2>
+        <label>Nombre de la tienda
+          <input id="sMarca" placeholder="A la moda en CR con Seidy">
+        </label>
+        <label>WhatsApp (solo dígitos, con código de país)
+          <input id="sWa" inputmode="numeric" placeholder="50688887777">
+        </label>
+        <label>Título del encabezado
+          <input id="sTitulo" placeholder="Encontrá la prenda que va con vos">
+        </label>
+        <label>Texto del encabezado
+          <textarea id="sTexto" placeholder="Respondé cuatro preguntas..."></textarea>
+        </label>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end">
+          <button class="btn btn-accent" type="submit">Guardar</button>
+        </div>
+        <p class="hint">Los cambios se ven en el sitio al recargar. No hay que publicar nada de nuevo.</p>
+      </form>
+    </section>
+
+    <!-- AUDITORIA -->
+    <section id="tab-auditoria" hidden>
+      <div class="barra"><h2>Últimos cambios</h2></div>
+      <div class="items" id="listaAud"></div>
+      <p class="vacio" id="audVacio" hidden>Sin movimientos registrados.</p>
+    </section>
+  </div>
+</div>
+
+<!-- ============================ DIALOGO PRENDA ============================ -->
+<dialog id="dlg">
+  <form id="formPrenda" method="dialog">
+    <div class="cab">
+      <h2 id="dlgTitulo">Nueva prenda</h2>
+      <button type="button" class="btn btn-line btn-sm" id="cerrar">Cerrar</button>
+    </div>
+
+    <label>Nombre
+      <input id="fNombre" required maxlength="60" placeholder="Blusa Perla de Seda">
+    </label>
+
+    <div class="fila">
+      <label>Categoría
+        <input id="fCat" required list="cats" placeholder="Blusas">
+        <datalist id="cats"></datalist>
+      </label>
+      <label>Precio en colones
+        <input id="fPrecio" type="number" min="1" max="999999" step="1" required placeholder="18900">
+      </label>
+    </div>
+
+    <div class="fila">
+      <label>Color de la tarjeta
+        <input id="fColor" type="color" value="#a21f63">
+      </label>
+      <label>Orden en el catálogo
+        <input id="fOrden" type="number" min="0" max="999" step="1" value="10">
+      </label>
+    </div>
+
+    <div>
+      <p class="hint" style="margin-bottom:.3rem">Ocasiones</p>
+      <div class="checks" id="fOcasiones"></div>
+    </div>
+
+    <div>
+      <p class="hint" style="margin-bottom:.3rem">Estilos</p>
+      <div class="checks" id="fEstilos"></div>
+    </div>
+
+    <div>
+      <p class="hint" style="margin-bottom:.3rem">Stock por talla</p>
+      <div class="stocks" id="fStock"></div>
+    </div>
+
+    <label>Foto
+      <input id="fFoto" type="file" accept="image/*">
+    </label>
+    <div class="foto-prev" id="fotoPrev" hidden>
+      <img id="fotoImg" alt="Vista previa">
+      <span class="hint" id="fotoInfo"></span>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:.5rem;font-weight:400">
+      <input type="checkbox" id="fActivo" checked style="width:auto"> Visible en el sitio
+    </label>
+
+    <p class="err" id="fError" hidden></p>
+    <div class="acciones-form">
+      <button type="button" class="btn btn-line" id="cancelar">Cancelar</button>
+      <button type="submit" class="btn btn-accent" id="guardar">Guardar prenda</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* ==========================================================================
+   Panel de administración · A la moda en CR con Seidy
+   Requiere: Firebase Auth (correo/contraseña), Firestore y Storage habilitados.
+   ========================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDGCtiwPCBYjJ8-Vj_9ORTruppQXBZOH_0",
+  authDomain: "alamodaencr.firebaseapp.com",
+  projectId: "alamodaencr",
+  storageBucket: "alamodaencr.firebasestorage.app",
+  messagingSenderId: "29923797424",
+  appId: "1:29923797424:web:286b2288e4730d7bf5ce75"
+};
+
+const V = "https://www.gstatic.com/firebasejs/10.12.0/";
+const $ = s => document.querySelector(s);
+const money = n => "₡" + Number(n || 0).toLocaleString("es-CR");
+const OCASIONES = [["trabajo","Trabajo"],["casual","Día a día"],["noche","Noche"],["evento","Evento"]];
+const ESTILOS = [["clasico","Clásico"],["moderno","Moderno"],["romantico","Romántico"],["deportivo","Deportivo"]];
+const TALLAS = ["XS","S","M","L","XL"];
+
+let fb = {};          // módulos y referencias
+let prendas = [];
+let editando = null;  // id del documento en edición
+let archivoFoto = null;
+
+/* ---------------------------- utilidades ---------------------------- */
+function toast(msg, malo = false){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.toggle("bad", malo);
+  t.classList.add("on");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("on"), 3200);
+}
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fecha(d){
+  if (!d) return "";
+  const x = d.toDate ? d.toDate() : new Date(d);
+  return x.toLocaleDateString("es-CR", {day:"2-digit", month:"short", year:"numeric"}) + " " +
+         x.toLocaleTimeString("es-CR", {hour:"2-digit", minute:"2-digit"});
+}
+
+/* ---------------------- compresión de la foto ----------------------- */
+async function comprimir(file, maxAncho = 1200){
+  const bmp = await createImageBitmap(file);
+  const escala = Math.min(1, maxAncho / bmp.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * escala);
+  canvas.height = Math.round(bmp.height * escala);
+  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+
+  for (const [calidad, ancho] of [[0.82, maxAncho], [0.7, 1000], [0.55, 900]]) {
+    let blob;
+    if (ancho !== maxAncho) {
+      const c2 = document.createElement("canvas");
+      const e2 = Math.min(1, ancho / bmp.width);
+      c2.width = Math.round(bmp.width * e2);
+      c2.height = Math.round(bmp.height * e2);
+      c2.getContext("2d").drawImage(bmp, 0, 0, c2.width, c2.height);
+      blob = await new Promise(r => c2.toBlob(r, "image/webp", calidad));
+    } else {
+      blob = await new Promise(r => canvas.toBlob(r, "image/webp", calidad));
+    }
+    if (blob && blob.size <= 480 * 1024) return blob;
+  }
+  // último intento en jpeg
+  return await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.6));
+}
+
+/* ------------------------------ arranque ---------------------------- */
+async function iniciar(){
+  if (!FIREBASE_CONFIG.projectId){
+    $("#lError").hidden = false;
+    $("#lError").textContent = "Falta pegar la configuración de Firebase en panel/index.html (bloque FIREBASE_CONFIG).";
+    $("#lBtn").disabled = true;
+    return;
+  }
+  const [appMod, authMod, fsMod, stMod] = await Promise.all([
+    import(V + "firebase-app.js"),
+    import(V + "firebase-auth.js"),
+    import(V + "firebase-firestore.js"),
+    import(V + "firebase-storage.js")
+  ]);
+  const app = appMod.initializeApp(FIREBASE_CONFIG);
+  fb = {
+    auth: authMod.getAuth(app),
+    db: fsMod.getFirestore(app),
+    storage: stMod.getStorage(app),
+    authMod, fsMod, stMod
+  };
+  await authMod.setPersistence(fb.auth, authMod.browserLocalPersistence);
+
+  authMod.onAuthStateChanged(fb.auth, user => {
+    if (user){
+      $("#login").hidden = true;
+      $("#panel").hidden = false;
+      $("#uid").textContent = "Tu UID de administrador: " + user.uid +
+        "  ·  pegalo en firestore.rules y storage.rules donde dice UID_DEL_ADMIN.";
+      cargarTodo();
+    } else {
+      $("#login").hidden = false;
+      $("#panel").hidden = true;
+    }
+  });
+}
+
+/* ------------------------------- login ------------------------------ */
+$("#form-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#lError");
+  err.hidden = true;
+  $("#lBtn").disabled = true;
+  try{
+    await fb.authMod.signInWithEmailAndPassword(fb.auth, $("#lEmail").value.trim(), $("#lPass").value);
+  }catch(ex){
+    err.hidden = false;
+    err.textContent = (ex.code === "auth/invalid-credential" || ex.code === "auth/wrong-password")
+      ? "Correo o contraseña incorrectos."
+      : (ex.code === "auth/too-many-requests" ? "Demasiados intentos. Esperá unos minutos." : "No se pudo entrar: " + ex.code);
+  }finally{
+    $("#lBtn").disabled = false;
+  }
+});
+
+$("#salir").addEventListener("click", () => fb.authMod.signOut(fb.auth));
+
+/* ------------------------------- tabs ------------------------------- */
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (!b) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === b));
+  ["prendas","comentarios","sitio","auditoria"].forEach(k => $("#tab-" + k).hidden = (k !== b.dataset.tab));
+  if (b.dataset.tab === "comentarios") cargarComentarios();
+  if (b.dataset.tab === "auditoria") cargarAuditoria();
+  if (b.dataset.tab === "sitio") cargarSitio();
+});
+
+/* ---------------------------- carga de datos ------------------------ */
+async function cargarTodo(){
+  await Promise.all([cargarPrendas(), cargarComentarios()]);
+}
+
+async function cargarPrendas(){
+  const { fsMod, db } = fb;
+  try{
+    const snap = await fsMod.getDocs(fsMod.collection(db, "prendas"));
+    prendas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                       .sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999));
+    pintarPrendas();
+  }catch(ex){
+    toast("No se pudieron leer las prendas: " + ex.code, true);
+  }
+}
+
+function pintarPrendas(){
+  const cont = $("#lista");
+  $("#cuenta").textContent = prendas.length + (prendas.length === 1 ? " prenda" : " prendas");
+  $("#listaVacia").hidden = prendas.length > 0;
+  cont.innerHTML = prendas.map(p => {
+    const stock = TALLAS.map(t => (p.stock && p.stock[t]) ? t + ":" + p.stock[t] : "").filter(Boolean).join(" · ");
+    const foto = p.fotoUrl
+      ? `<img src="${esc(p.fotoUrl)}" alt="" loading="lazy">`
+      : `<div class="ph">sin foto</div>`;
+    return `<article class="item">
+      ${foto}
+      <div>
+        <div class="nom">${esc(p.nombre || "Sin nombre")} ${p.activo === false ? '<span class="pill off">oculta</span>' : ""}</div>
+        <div class="meta">${esc(p.categoria || "")} · ${money(p.precio)} · ${esc(stock || "sin stock")}</div>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-line btn-sm" data-edit="${p.id}">Editar</button>
+        <button class="btn ${p.activo === false ? "btn-line" : "btn-danger"} btn-sm" data-toggle="${p.id}">
+          ${p.activo === false ? "Mostrar" : "Ocultar"}
+        </button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+/* ------------------------- formulario de prenda --------------------- */
+function construirChecks(){
+  $("#fOcasiones").innerHTML = OCASIONES.map(([v, t]) =>
+    `<label><input type="checkbox" name="ocasion" value="${v}"> ${t}</label>`).join("");
+  $("#fEstilos").innerHTML = ESTILOS.map(([v, t]) =>
+    `<label><input type="checkbox" name="estilo" value="${v}"> ${t}</label>`).join("");
+  $("#fStock").innerHTML = TALLAS.map(t =>
+    `<label>${t}<input type="number" id="st-${t}" min="0" max="99" step="1" value="0"></label>`).join("");
+}
+
+function abrirFormulario(p = null){
+  editando = p ? p.id : null;
+  archivoFoto = null;
+  $("#dlgTitulo").textContent = p ? "Editar prenda" : "Nueva prenda";
+  $("#fNombre").value = p?.nombre || "";
+  $("#fCat").value = p?.categoria || "";
+  $("#fPrecio").value = p?.precio ?? "";
+  $("#fColor").value = p?.color || "#a21f63";
+  $("#fOrden").value = p?.orden ?? (prendas.length ? Math.max(...prendas.map(x => x.orden ?? 0)) + 1 : 1);
+  $("#fActivo").checked = p ? p.activo !== false : true;
+  document.querySelectorAll("input[name=ocasion]").forEach(i => i.checked = !!(p?.ocasiones || []).includes(i.value));
+  document.querySelectorAll("input[name=estilo]").forEach(i => i.checked = !!(p?.estilos || []).includes(i.value));
+  TALLAS.forEach(t => $("#st-" + t).value = p?.stock?.[t] ?? 0);
+  $("#fError").hidden = true;
+  $("#fotoPrev").hidden = !p?.fotoUrl;
+  if (p?.fotoUrl) { $("#fotoImg").src = p.fotoUrl; $("#fotoInfo").textContent = "Foto actual"; }
+  $("#fFoto").value = "";
+
+  const cats = [...new Set(prendas.map(x => x.categoria).filter(Boolean))];
+  $("#cats").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  $("#dlg").showModal();
+}
+
+$("#nueva").addEventListener("click", () => abrirFormulario());
+$("#cerrar").addEventListener("click", () => $("#dlg").close());
+$("#cancelar").addEventListener("click", () => $("#dlg").close());
+
+$("#fFoto").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  archivoFoto = f;
+  try{
+    const b = await comprimir(f);
+    $("#fotoImg").src = URL.createObjectURL(b);
+    $("#fotoPrev").hidden = false;
+    $("#fotoInfo").textContent = `Original ${(f.size/1024).toFixed(0)} KB → ${(b.size/1024).toFixed(0)} KB`;
+  }catch(ex){
+    $("#fotoInfo").textContent = "No se pudo leer la imagen";
+  }
+});
+
+$("#formPrenda").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { fsMod, db, stMod, storage } = fb;
+  const err = $("#fError");
+  err.hidden = true;
+
+  const nombre = $("#fNombre").value.trim();
+  const precio = Number($("#fPrecio").value);
+  const categoria = $("#fCat").value.trim();
+  if (!nombre || !categoria || !(precio > 0)){
+    err.hidden = false;
+    err.textContent = "Nombre, categoría y precio son obligatorios (precio mayor que cero).";
+    return;
+  }
+  const ocasiones = [...document.querySelectorAll("input[name=ocasion]:checked")].map(i => i.value);
+  const estilos = [...document.querySelectorAll("input[name=estilo]:checked")].map(i => i.value);
+  if (!ocasiones.length || !estilos.length){
+    err.hidden = false;
+    err.textContent = "Marcá al menos una ocasión y un estilo.";
+    return;
+  }
+  const stock = {};
+  TALLAS.forEach(t => stock[t] = Math.max(0, Math.min(99, Number($("#st-" + t).value) || 0)));
+
+  const btn = $("#guardar");
+  btn.disabled = true;
+  btn.textContent = "Guardando…";
+
+  try{
+    const id = editando || fsMod.doc(fsMod.collection(db, "prendas")).id;
+    const previa = editando ? prendas.find(p => p.id === editando) : null;
+    let fotoUrl = previa?.fotoUrl || "";
+    let fotoPath = previa?.fotoPath || "";
+
+    if (archivoFoto){
+      const blob = await comprimir(archivoFoto);
+      if (blob.size > 500 * 1024){
+        throw new Error("La foto no baja de 500 KB. Probá con una imagen más liviana.");
+      }
+      const ruta = `prendas/${id}/${Date.now()}.webp`;
+      const ref = stMod.ref(storage, ruta);
+      await stMod.uploadBytes(ref, blob, { contentType: blob.type || "image/webp" });
+      const nuevaUrl = await stMod.getDownloadURL(ref);
+      // borrar la anterior si existía y era de Storage
+      if (fotoPath && fotoPath !== ruta){
+        try { await stMod.deleteObject(stMod.ref(storage, fotoPath)); } catch(_) {}
+      }
+      fotoUrl = nuevaUrl;
+      fotoPath = ruta;
+    }
+
+    const datos = {
+      nombre, categoria, precio, color: $("#fColor").value,
+      ocasiones, estilos, stock, activo: $("#fActivo").checked,
+      orden: Number($("#fOrden").value) || 0,
+      fotoUrl, fotoPath,
+      actualizadoEn: fsMod.serverTimestamp()
+    };
+    if (!editando) datos.creadoEn = fsMod.serverTimestamp();
+
+    await fsMod.setDoc(fsMod.doc(db, "prendas", id), datos, { merge: true });
+
+    await fsMod.addDoc(fsMod.collection(db, "auditoria"), {
+      uid: fb.auth.currentUser.uid,
+      accion: editando ? "editar" : "crear",
+      coleccion: "prendas",
+      docId: id,
+      antes: previa ? { nombre: previa.nombre, precio: previa.precio, activo: previa.activo, stock: previa.stock } : null,
+      despues: { nombre, precio, activo: datos.activo, stock },
+      fecha: fsMod.serverTimestamp()
+    });
+
+    $("#dlg").close();
+    toast(editando ? "Prenda actualizada" : "Prenda creada");
+    await cargarPrendas();
+  }catch(ex){
+    err.hidden = false;
+    err.textContent = ex.code === "storage/unauthorized"
+      ? "Storage rechazó la subida: revisá que storage.rules tenga tu UID como administrador."
+      : (ex.code === "permission-denied"
+        ? "Firestore rechazó el guardado: revisá firestore.rules y tu UID."
+        : (ex.message || "No se pudo guardar."));
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Guardar prenda";
+  }
+});
+
+/* --------------------- editar / ocultar desde la lista -------------- */
+$("#lista").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-edit]");
+  const tg = e.target.closest("[data-toggle]");
+  if (ed){
+    const p = prendas.find(x => x.id === ed.dataset.edit);
+    if (p) abrirFormulario(p);
+  }
+  if (tg){
+    const p = prendas.find(x => x.id === tg.dataset.toggle);
+    if (!p) return;
+    try{
+      await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, "prendas", p.id), {
+        activo: p.activo === false, actualizadoEn: fb.fsMod.serverTimestamp()
+      });
+      await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, "auditoria"), {
+        uid: fb.auth.currentUser.uid, accion: p.activo === false ? "mostrar" : "ocultar",
+        coleccion: "prendas", docId: p.id, fecha: fb.fsMod.serverTimestamp()
+      });
+      await cargarPrendas();
+      toast(p.activo === false ? "Prenda visible de nuevo" : "Prenda oculta del sitio");
+    }catch(ex){
+      toast("No se pudo cambiar: " + ex.code, true);
+    }
+  }
+});
+
+/* --------------------------- comentarios ---------------------------- */
+async function cargarComentarios(){
+  const { fsMod, db } = fb;
+  try{
+    const q = fsMod.query(fsMod.collection(db, "comentarios"), fsMod.orderBy("fecha", "desc"), fsMod.limit(50));
+    const snap = await fsMod.getDocs(q);
+    const lista = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const nuevos = lista.filter(c => !c.leido).length;
+    const badge = $("#badgeCom");
+    badge.textContent = nuevos;
+    badge.hidden = nuevos === 0;
+    $("#comVacio").hidden = lista.length > 0;
+    $("#listaCom").innerHTML = lista.map(c => `
+      <article class="card">
+        <div class="top">
+          <strong>${esc(c.nombre || "Clienta")}</strong>
+          <span class="estrellas">${"★".repeat(c.calificacion || 0)}${"☆".repeat(5 - (c.calificacion || 0))}</span>
+        </div>
+        <div class="meta hint">${fecha(c.fecha)}${c.leido ? " · leído" : ""}</div>
+        <p>${esc(c.texto || "")}</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem">
+          <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
+             href="https://wa.me/?text=${encodeURIComponent("Hola " + (c.nombre || "") + ", gracias por tu comentario en la página. ")}">
+             Responder por WhatsApp</a>
+          ${c.leido ? "" : `<button class="btn btn-line btn-sm" data-leido="${c.id}">Marcar leído</button>`}
+        </div>
+      </article>`).join("");
+  }catch(ex){
+    console.warn(ex);
+  }
+}
+
+$("#listaCom").addEventListener("click", async e => {
+  const b = e.target.closest("[data-leido]");
+  if (!b) return;
+  try{
+    await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, "comentarios", b.dataset.leido), { leido: true });
+    await cargarComentarios();
+  }catch(ex){ toast("No se pudo marcar: " + ex.code, true); }
+});
+
+/* ------------------------------ sitio ------------------------------- */
+async function cargarSitio(){
+  try{
+    const snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "config", "site"));
+    const c = snap.exists() ? snap.data() : {};
+    $("#sMarca").value = c.marca || "A la moda en CR con Seidy";
+    $("#sWa").value = c.whatsapp || "";
+    $("#sTitulo").value = c.hero?.titulo || "";
+    $("#sTexto").value = c.hero?.texto || "";
+  }catch(ex){ toast("No se pudo leer la configuración: " + ex.code, true); }
+}
+
+$("#formSitio").addEventListener("submit", async e => {
+  e.preventDefault();
+  const wa = $("#sWa").value.replace(/\D/g, "");
+  if (wa.length < 8){ toast("El WhatsApp debe tener código de país y solo dígitos", true); return; }
+  try{
+    await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, "config", "site"), {
+      marca: $("#sMarca").value.trim() || "A la moda en CR con Seidy",
+      whatsapp: wa,
+      hero: { titulo: $("#sTitulo").value.trim(), texto: $("#sTexto").value.trim() },
+      actualizadoEn: fb.fsMod.serverTimestamp()
+    }, { merge: true });
+    toast("Textos guardados");
+  }catch(ex){ toast("No se pudo guardar: " + ex.code, true); }
+});
+
+/* ----------------------------- auditoría ---------------------------- */
+async function cargarAuditoria(){
+  try{
+    const q = fb.fsMod.query(fb.fsMod.collection(fb.db, "auditoria"),
+                             fb.fsMod.orderBy("fecha", "desc"), fb.fsMod.limit(50));
+    const snap = await fb.fsMod.getDocs(q);
+    const lista = snap.docs.map(d => d.data());
+    $("#audVacio").hidden = lista.length > 0;
+    $("#listaAud").innerHTML = lista.map(a => `
+      <article class="card">
+        <div class="top"><strong>${esc(a.accion || "")}</strong><span class="hint">${fecha(a.fecha)}</span></div>
+        <div class="hint">${esc(a.coleccion || "")}${a.docId ? " · " + esc(a.docId.slice(0, 8)) : ""}</div>
+        ${a.despues ? `<div class="hint">${esc(JSON.stringify(a.despues).slice(0, 140))}</div>` : ""}
+      </article>`).join("");
+  }catch(ex){
+    $("#audVacio").hidden = false;
+    $("#audVacio").textContent = "No se pudo leer la auditoría: " + ex.code;
+  }
+}
+
+/* ------------------------------- init ------------------------------- */
+construirChecks();
+iniciar().catch(ex => {
+  $("#lError").hidden = false;
+  $("#lError").textContent = "Error al iniciar el panel: " + (ex.message || ex.code);
+});
+</script>
+</body>
+</html>

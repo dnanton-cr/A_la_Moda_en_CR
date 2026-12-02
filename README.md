@@ -13,6 +13,7 @@ test de perfil de compra y contacto directo por WhatsApp.
 
 ```
 index.html            sitio público (todo en un archivo)
+panel/index.html      panel de administración (prendas, fotos, comentarios, textos)
 GUIA_PUBLICACION.md   pasos para GitHub, Vercel y Firebase
 firebase.json         configuración de despliegue de reglas
 firestore.rules       reglas de la base de datos

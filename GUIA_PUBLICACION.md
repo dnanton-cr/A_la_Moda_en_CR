@@ -167,6 +167,18 @@ Crear el documento `config/site` para cambiar marca, WhatsApp y encabezado sin t
 
 ---
 
+### 3.6 Crear el usuario del panel
+
+1. Authentication → **Users** → **Add user**.
+2. Correo y contraseña de la tienda (ej. `seidy@alamodaencr.com`). Ese correo no necesita existir: es solo el usuario.
+3. Copiar el **User UID** de la tabla.
+4. En `firestore.rules` **y** `storage.rules`, reemplazar `UID_DEL_ADMIN` por ese UID. Publicar las dos:
+   - Firestore → pestaña *Reglas* → pegar → **Publicar**
+   - Storage → pestaña *Reglas* → pegar → **Publicar**
+5. Entrar a `https://alamodaencr.com/panel` con ese correo y contraseña.
+
+Sin el UID correcto en las reglas, el panel deja entrar pero falla al guardar con `permission-denied`.
+
 ## 4. Verificación final
 
 - [ ] El sitio abre en el dominio propio con candado.
@@ -178,6 +190,19 @@ Crear el documento `config/site` para cambiar marca, WhatsApp y encabezado sin t
 
 ---
 
-## 5. Lo que falta después de publicar
+## 5. Usar el panel
 
-El sitio ya funciona, pero todavía no hay panel. Sin panel, cada prenda se carga a mano en la consola de Firebase. El panel (fase 4 del manual) es lo que permite subir fotos con compresión automática y editar precios desde el teléfono.
+`https://alamodaencr.com/panel` (o el dominio que quede). Cuatro pestañas:
+
+| Pestaña | Para qué |
+|---|---|
+| **Prendas** | crear, editar, ocultar y ordenar; subir foto con compresión automática |
+| **Comentarios** | leer lo que llega del sitio y responder por WhatsApp |
+| **Sitio** | cambiar nombre, WhatsApp y textos del encabezado |
+| **Cambios** | bitácora de quién cambió qué y cuándo |
+
+La foto se comprime en el navegador antes de subirla: si elegís una de 4 MB, se guarda en Storage pesando 150–300 KB. Nunca sube el original, así que el plan gratuito no se agota.
+
+Al reemplazar la foto de una prenda, la anterior se borra de Storage automáticamente.
+
+**Ocultar no borra.** Una prenda oculta queda en la base de datos y se recupera con un clic.
